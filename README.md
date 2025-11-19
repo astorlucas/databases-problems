@@ -5,11 +5,13 @@ Este es un proyecto educativo simple para enseñar bases de datos NoSQL usando M
 ## Requisitos
 
 ### Software Necesario
+
 - **Docker Desktop** (debe estar ejecutándose)
 - **Docker Compose** (incluido con Docker Desktop)
 - **Navegador web** (Chrome, Firefox, Edge, Safari)
 
 ### Requisitos del Sistema
+
 - **Windows 10/11** (versión 1903 o superior) con WSL 2 habilitado
 - **macOS** (versión 10.15 o superior)
 - **Linux** (Ubuntu 18.04+, CentOS 7+, RHEL 7+)
@@ -19,16 +21,20 @@ Este es un proyecto educativo simple para enseñar bases de datos NoSQL usando M
 ## Instalación de Docker
 
 ### Windows
+
 1. **Descargar Docker Desktop:**
+
    - Ir a: https://www.docker.com/products/docker-desktop/
    - Descargar "Docker Desktop for Windows"
 
 2. **Instalar Docker Desktop:**
+
    - Ejecutar el instalador descargado
    - Seguir las instrucciones del asistente
    - **Importante:** Aceptar instalar WSL 2 cuando se solicite
 
 3. **Configurar WSL 2 (si es necesario):**
+
    ```powershell
    # Ejecutar en PowerShell como Administrador
    wsl --install
@@ -42,11 +48,14 @@ Este es un proyecto educativo simple para enseñar bases de datos NoSQL usando M
    - Verificar que el estado sea "Running"
 
 ### macOS
+
 1. **Descargar Docker Desktop:**
+
    - Ir a: https://www.docker.com/products/docker-desktop/
    - Descargar "Docker Desktop for Mac"
 
 2. **Instalar Docker Desktop:**
+
    - Abrir el archivo .dmg descargado
    - Arrastrar Docker a la carpeta Applications
    - Ejecutar Docker Desktop desde Applications
@@ -57,34 +66,41 @@ Este es un proyecto educativo simple para enseñar bases de datos NoSQL usando M
    - Aceptar los permisos de seguridad si se solicitan
 
 ### Linux (Ubuntu/Debian)
+
 1. **Actualizar el sistema:**
+
    ```bash
    sudo apt update
    sudo apt upgrade
    ```
 
 2. **Instalar dependencias:**
+
    ```bash
    sudo apt install apt-transport-https ca-certificates curl gnupg lsb-release
    ```
 
 3. **Agregar la clave GPG de Docker:**
+
    ```bash
    curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
    ```
 
 4. **Agregar el repositorio de Docker:**
+
    ```bash
    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
    ```
 
 5. **Instalar Docker:**
+
    ```bash
    sudo apt update
    sudo apt install docker-ce docker-ce-cli containerd.io docker-compose-plugin
    ```
 
 6. **Agregar usuario al grupo docker:**
+
    ```bash
    sudo usermod -aG docker $USER
    ```
@@ -92,6 +108,7 @@ Este es un proyecto educativo simple para enseñar bases de datos NoSQL usando M
 7. **Reiniciar la sesión** para aplicar los cambios
 
 ### Verificar la Instalación
+
 ```bash
 # Verificar que Docker esté instalado y funcionando
 docker --version
@@ -115,17 +132,20 @@ databases-problems/
 ## Cómo Ejecutar el Proyecto
 
 1. **Clonar o descargar el proyecto**
+
    ```bash
    git clone <url-del-repositorio>
    cd databases-problems
    ```
 
 2. **Ejecutar con Docker Compose**
+
    ```bash
    docker-compose up -d
    ```
 
 3. **Acceder a MongoDB Express**
+
    - Abrir navegador en: **http://localhost:8080**
    - Username: `admin`
    - Password: `admin123`
@@ -140,6 +160,7 @@ databases-problems/
 ### Colecciones Creadas
 
 1. **sucursales**
+
    - `_id` (ObjectId - identificador único)
    - `nombre` (String)
    - `direccion` (String)
@@ -148,6 +169,7 @@ databases-problems/
    - `fecha_apertura` (Date)
 
 2. **productos**
+
    - `_id` (ObjectId - identificador único)
    - `nombre` (String)
    - `descripcion` (String)
@@ -160,6 +182,7 @@ databases-problems/
    - `fecha_creacion` (Date)
 
 3. **empleados**
+
    - `_id` (ObjectId - identificador único)
    - `nombre` (String)
    - `apellido` (String)
@@ -195,6 +218,7 @@ databases-problems/
 ## Comandos Útiles
 
 ### Gestión de Contenedores
+
 ```bash
 # Iniciar los servicios
 docker-compose up -d
@@ -217,6 +241,7 @@ docker-compose logs mongo-express
 ```
 
 ### Gestión de Datos
+
 ```bash
 # Reiniciar con datos frescos (elimina todos los datos)
 docker-compose down -v
@@ -230,6 +255,7 @@ docker-compose exec mongodb mongorestore --username admin --password admin123 --
 ```
 
 ### Comandos de Diagnóstico
+
 ```bash
 # Ver uso de recursos
 docker stats
@@ -240,11 +266,61 @@ docker system prune -a
 # Ver información detallada de los contenedores
 docker-compose config
 
-# Ejecutar MongoDB shell dentro del contenedor
+# Ejecutar MongoDB shell dentro del contenedor (interactivo)
 docker-compose exec mongodb mongosh -u admin -p admin123 --authenticationDatabase admin empresa_db
 ```
 
+### Acceder a MongoDB Shell (mongosh)
+
+**Método 1: Shell Interactivo (Recomendado)**
+
+```bash
+# Conectarse directamente a la base de datos empresa_db
+docker-compose exec mongodb mongosh -u admin -p admin123 --authenticationDatabase admin empresa_db
+
+# O conectarse primero al admin y luego cambiar de base de datos
+docker-compose exec mongodb mongosh -u admin -p admin123 --authenticationDatabase admin
+# Luego en mongosh: use empresa_db
+```
+
+**Método 2: Desde tu máquina local (si tienes mongosh instalado)**
+
+```bash
+# Conectar directamente
+mongosh "mongodb://admin:admin123@localhost:27017/empresa_db?authSource=admin"
+
+# O paso a paso
+mongosh mongodb://localhost:27017
+# Luego en mongosh:
+# use admin
+# db.auth("admin", "admin123")
+# use empresa_db
+```
+
+**Comandos útiles en mongosh:**
+
+```javascript
+// Mostrar la base de datos actual
+db.getName()
+
+// Listar todas las colecciones
+show collections
+
+// Contar documentos
+db.productos.countDocuments()
+
+// Ver documentos (limitados)
+db.productos.find().limit(5)
+
+// Ver documentos con formato legible
+db.productos.find().pretty()
+
+// Salir de mongosh
+exit
+```
+
 ### Comandos de Desarrollo
+
 ```bash
 # Reconstruir las imágenes
 docker-compose build
@@ -268,20 +344,20 @@ db.empleados.aggregate([
       from: "sucursales",
       localField: "sucursal_id",
       foreignField: "_id",
-      as: "sucursal"
-    }
+      as: "sucursal",
+    },
   },
   {
-    $unwind: "$sucursal"
+    $unwind: "$sucursal",
   },
   {
     $project: {
       nombre: 1,
       apellido: 1,
       cargo: 1,
-      "sucursal.nombre": 1
-    }
-  }
+      "sucursal.nombre": 1,
+    },
+  },
 ]);
 
 // Productos por categoría
@@ -289,9 +365,9 @@ db.productos.aggregate([
   {
     $group: {
       _id: "$categoria",
-      cantidad: { $sum: 1 }
-    }
-  }
+      cantidad: { $sum: 1 },
+    },
+  },
 ]);
 
 // Empleados por sucursal
@@ -299,26 +375,26 @@ db.empleados.aggregate([
   {
     $group: {
       _id: "$sucursal_id",
-      empleados: { $sum: 1 }
-    }
+      empleados: { $sum: 1 },
+    },
   },
   {
     $lookup: {
       from: "sucursales",
       localField: "_id",
       foreignField: "_id",
-      as: "sucursal"
-    }
+      as: "sucursal",
+    },
   },
   {
-    $unwind: "$sucursal"
+    $unwind: "$sucursal",
   },
   {
     $project: {
       sucursal: "$sucursal.nombre",
-      empleados: 1
-    }
-  }
+      empleados: 1,
+    },
+  },
 ]);
 ```
 
@@ -331,9 +407,9 @@ db.empleados.aggregate([
     $group: {
       _id: "$cargo",
       salario_promedio: { $avg: "$salario" },
-      cantidad: { $sum: 1 }
-    }
-  }
+      cantidad: { $sum: 1 },
+    },
+  },
 ]);
 
 // Suma total de ventas por empleado
@@ -343,11 +419,11 @@ db.ventas.aggregate([
       from: "empleados",
       localField: "empleado_id",
       foreignField: "_id",
-      as: "empleado"
-    }
+      as: "empleado",
+    },
   },
   {
-    $unwind: "$empleado"
+    $unwind: "$empleado",
   },
   {
     $group: {
@@ -355,12 +431,12 @@ db.ventas.aggregate([
       nombre: { $first: "$empleado.nombre" },
       apellido: { $first: "$empleado.apellido" },
       total_ventas: { $sum: "$total" },
-      ventas_realizadas: { $sum: 1 }
-    }
+      ventas_realizadas: { $sum: 1 },
+    },
   },
   {
-    $sort: { total_ventas: -1 }
-  }
+    $sort: { total_ventas: -1 },
+  },
 ]);
 
 // Estadísticas de productos por categoría
@@ -372,9 +448,9 @@ db.productos.aggregate([
       precio_promedio: { $avg: "$precio" },
       precio_minimo: { $min: "$precio" },
       precio_maximo: { $max: "$precio" },
-      total_vendido: { $sum: "$unidades_vendidas" }
-    }
-  }
+      total_vendido: { $sum: "$unidades_vendidas" },
+    },
+  },
 ]);
 
 // Ventas por mes
@@ -383,16 +459,16 @@ db.ventas.aggregate([
     $group: {
       _id: {
         year: { $year: "$fecha_venta" },
-        month: { $month: "$fecha_venta" }
+        month: { $month: "$fecha_venta" },
       },
       cantidad_ventas: { $sum: 1 },
       total_ingresos: { $sum: "$total" },
-      promedio_venta: { $avg: "$total" }
-    }
+      promedio_venta: { $avg: "$total" },
+    },
   },
   {
-    $sort: { "_id.year": 1, "_id.month": 1 }
-  }
+    $sort: { "_id.year": 1, "_id.month": 1 },
+  },
 ]);
 
 // Top 5 productos más vendidos
@@ -402,11 +478,11 @@ db.ventas.aggregate([
       from: "productos",
       localField: "producto_id",
       foreignField: "_id",
-      as: "producto"
-    }
+      as: "producto",
+    },
   },
   {
-    $unwind: "$producto"
+    $unwind: "$producto",
   },
   {
     $group: {
@@ -414,41 +490,38 @@ db.ventas.aggregate([
       nombre: { $first: "$producto.nombre" },
       categoria: { $first: "$producto.categoria" },
       total_vendido: { $sum: "$cantidad" },
-      ingresos: { $sum: "$total" }
-    }
+      ingresos: { $sum: "$total" },
+    },
   },
   {
-    $sort: { total_vendido: -1 }
+    $sort: { total_vendido: -1 },
   },
   {
-    $limit: 5
-  }
+    $limit: 5,
+  },
 ]);
 
 // Análisis de descuentos
 db.ventas.aggregate([
   {
-    $match: { descuento: { $gt: 0 } }
+    $match: { descuento: { $gt: 0 } },
   },
   {
     $group: {
       _id: "$metodo_pago",
       cantidad_ventas: { $sum: 1 },
       descuento_promedio: { $avg: "$descuento" },
-      total_con_descuento: { $sum: "$total" }
-    }
-  }
+      total_con_descuento: { $sum: "$total" },
+    },
+  },
 ]);
 
 // Rendimiento de empleados (ventas vs horas trabajadas)
 db.empleados.aggregate([
   {
     $match: {
-      $or: [
-        { cargo: "Vendedor" },
-        { cargo: "Vendedora" }
-      ]
-    }
+      $or: [{ cargo: "Vendedor" }, { cargo: "Vendedora" }],
+    },
   },
   {
     $project: {
@@ -458,13 +531,13 @@ db.empleados.aggregate([
       horas_trabajadas: 1,
       ventas_realizadas: 1,
       ventas_por_hora: {
-        $divide: ["$ventas_realizadas", "$horas_trabajadas"]
-      }
-    }
+        $divide: ["$ventas_realizadas", "$horas_trabajadas"],
+      },
+    },
   },
   {
-    $sort: { ventas_por_hora: -1 }
-  }
+    $sort: { ventas_por_hora: -1 },
+  },
 ]);
 ```
 
@@ -481,8 +554,8 @@ db.empleados.find({ salario: { $gt: 3000 } });
 db.ventas.find({
   fecha_venta: {
     $gte: new Date("2024-02-01"),
-    $lte: new Date("2024-02-28")
-  }
+    $lte: new Date("2024-02-28"),
+  },
 });
 
 // Buscar productos con stock bajo
@@ -495,6 +568,7 @@ db.empleados.countDocuments({ cargo: "Vendedor" });
 ## Propósito Educativo
 
 Este proyecto está diseñado para:
+
 - Aprender conceptos básicos de bases de datos NoSQL
 - Practicar consultas MongoDB (find, aggregate)
 - Entender el modelo de documentos (BSON)
@@ -522,6 +596,7 @@ Este proyecto está diseñado para:
 ### Índices
 
 Los índices mejoran el rendimiento de las consultas. En este proyecto se crean índices en:
+
 - `sucursales.ciudad`
 - `productos.categoria` y `productos.nombre`
 - `empleados.sucursal_id` y `empleados.email` (único)
@@ -540,6 +615,7 @@ Los índices mejoran el rendimiento de las consultas. En este proyecto se crean 
 ### Problemas de Instalación de Docker
 
 #### Windows - Error "WSL 2 installation is incomplete"
+
 ```powershell
 # Ejecutar en PowerShell como Administrador
 wsl --install
@@ -548,17 +624,20 @@ wsl --set-default-version 2
 ```
 
 #### Windows - Docker Desktop no inicia
+
 - Verificar que la virtualización esté habilitada en BIOS
 - Verificar que Hyper-V esté habilitado
 - Ejecutar Docker Desktop como Administrador
 
 #### macOS - Error de permisos
+
 ```bash
 # Dar permisos de ejecución
 sudo chmod +x /Applications/Docker.app/Contents/Resources/bin/docker
 ```
 
 #### Linux - Error "Permission denied"
+
 ```bash
 # Agregar usuario al grupo docker
 sudo usermod -aG docker $USER
@@ -568,6 +647,7 @@ sudo usermod -aG docker $USER
 ### Problemas del Proyecto
 
 #### Si hay errores de puerto ocupado
+
 ```bash
 # Detener todos los servicios
 docker-compose down
@@ -578,6 +658,7 @@ docker-compose up -d
 ```
 
 #### Si no puedes conectar a la base de datos
+
 - Verificar que ambos contenedores estén ejecutándose: `docker-compose ps`
 - Verificar los logs: `docker-compose logs mongodb`
 - Usar las credenciales correctas:
@@ -586,6 +667,7 @@ docker-compose up -d
   - Database: `empresa_db`
 
 #### Si los contenedores no inician
+
 ```bash
 # Verificar logs de errores
 docker-compose logs
@@ -597,6 +679,7 @@ docker-compose up -d
 ```
 
 #### Si la base de datos no tiene datos
+
 ```bash
 # Verificar que el script init.js se ejecutó
 docker-compose logs mongodb
@@ -607,6 +690,7 @@ docker-compose up -d
 ```
 
 #### Si MongoDB Express muestra error de conexión
+
 - Esperar unos segundos después de iniciar los contenedores
 - Verificar que MongoDB esté completamente iniciado: `docker-compose logs mongodb`
 - Verificar que las credenciales en `docker-compose.yml` coincidan
