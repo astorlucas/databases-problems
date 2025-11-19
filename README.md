@@ -1,6 +1,6 @@
-# Proyecto de Base de Datos PostgreSQL con pgAdmin
+# Proyecto de Base de Datos MongoDB con MongoDB Express
 
-Este es un proyecto educativo simple para enseñar bases de datos usando PostgreSQL y pgAdmin con Docker.
+Este es un proyecto educativo simple para enseñar bases de datos NoSQL usando MongoDB y MongoDB Express con Docker.
 
 ## Requisitos
 
@@ -108,7 +108,7 @@ docker run hello-world
 ```
 databases-problems/
 ├── docker-compose.yml    # Configuración de servicios Docker
-├── init.sql             # Script de inicialización de la base de datos
+├── init.js              # Script de inicialización de la base de datos MongoDB
 └── README.md            # Este archivo
 ```
 
@@ -125,72 +125,65 @@ databases-problems/
    docker-compose up -d
    ```
 
-3. **Acceder a pgAdmin**
+3. **Acceder a MongoDB Express**
    - Abrir navegador en: **http://localhost:8080**
-   - Email: `admin@empresa.com`
-   - Contraseña: `admin123`
+   - Username: `admin`
+   - Password: `admin123`
 
-4. **Conectar a la base de datos en pgAdmin**
-   - Después del login, hacer clic en "Add New Server"
-   - En la pestaña "General":
-     - Name: `Empresa DB` (nombre descriptivo)
-   - En la pestaña "Connection":
-     - Host name/address: `postgres`
-     - Port: `5432`
-     - Maintenance database: `empresa_db`
-     - Username: `admin`
-     - Password: `admin123`
-   - Hacer clic en "Save"
+4. **Explorar la base de datos**
+   - En MongoDB Express, verás la base de datos `empresa_db`
+   - Puedes explorar las colecciones: `sucursales`, `productos`, `empleados`, `ventas`
+   - Haz clic en cada colección para ver los documentos
 
 ## Estructura de la Base de Datos
 
-### Tablas Creadas
+### Colecciones Creadas
 
 1. **sucursales**
-   - id (SERIAL PRIMARY KEY)
-   - nombre (VARCHAR)
-   - direccion (VARCHAR)
-   - telefono (VARCHAR)
-   - ciudad (VARCHAR)
-   - fecha_apertura (DATE)
+   - `_id` (ObjectId - identificador único)
+   - `nombre` (String)
+   - `direccion` (String)
+   - `telefono` (String)
+   - `ciudad` (String)
+   - `fecha_apertura` (Date)
 
 2. **productos**
-   - id (SERIAL PRIMARY KEY)
-   - nombre (VARCHAR)
-   - descripcion (TEXT)
-   - precio (DECIMAL)
-   - stock (INTEGER)
-   - categoria (VARCHAR)
-   - costo (DECIMAL) - *Nuevo*
-   - margen_ganancia (DECIMAL) - *Nuevo*
-   - unidades_vendidas (INTEGER) - *Nuevo*
-   - fecha_creacion (TIMESTAMP)
+   - `_id` (ObjectId - identificador único)
+   - `nombre` (String)
+   - `descripcion` (String)
+   - `precio` (Number)
+   - `stock` (Number)
+   - `categoria` (String)
+   - `costo` (Number)
+   - `margen_ganancia` (Number)
+   - `unidades_vendidas` (Number)
+   - `fecha_creacion` (Date)
 
 3. **empleados**
-   - id (SERIAL PRIMARY KEY)
-   - nombre (VARCHAR)
-   - apellido (VARCHAR)
-   - email (VARCHAR UNIQUE)
-   - telefono (VARCHAR)
-   - cargo (VARCHAR)
-   - salario (DECIMAL)
-   - comision (DECIMAL) - *Nuevo*
-   - horas_trabajadas (INTEGER) - *Nuevo*
-   - ventas_realizadas (INTEGER) - *Nuevo*
-   - fecha_contratacion (DATE)
-   - sucursal_id (INTEGER FOREIGN KEY)
+   - `_id` (ObjectId - identificador único)
+   - `nombre` (String)
+   - `apellido` (String)
+   - `email` (String - único)
+   - `telefono` (String)
+   - `cargo` (String)
+   - `salario` (Number)
+   - `comision` (Number)
+   - `horas_trabajadas` (Number)
+   - `ventas_realizadas` (Number)
+   - `fecha_contratacion` (Date)
+   - `sucursal_id` (Number - referencia a sucursal)
 
-4. **ventas** - *Nueva tabla*
-   - id (SERIAL PRIMARY KEY)
-   - fecha_venta (DATE)
-   - producto_id (INTEGER FOREIGN KEY)
-   - empleado_id (INTEGER FOREIGN KEY)
-   - sucursal_id (INTEGER FOREIGN KEY)
-   - cantidad (INTEGER)
-   - precio_unitario (DECIMAL)
-   - total (DECIMAL)
-   - descuento (DECIMAL)
-   - metodo_pago (VARCHAR)
+4. **ventas**
+   - `_id` (ObjectId - identificador único)
+   - `fecha_venta` (Date)
+   - `producto_id` (Number - referencia a producto)
+   - `empleado_id` (Number - referencia a empleado)
+   - `sucursal_id` (Number - referencia a sucursal)
+   - `cantidad` (Number)
+   - `precio_unitario` (Number)
+   - `total` (Number)
+   - `descuento` (Number)
+   - `metodo_pago` (String)
 
 ### Datos de Ejemplo
 
@@ -219,8 +212,8 @@ docker-compose ps
 docker-compose logs
 
 # Ver logs de un servicio específico
-docker-compose logs postgres
-docker-compose logs pgadmin
+docker-compose logs mongodb
+docker-compose logs mongo-express
 ```
 
 ### Gestión de Datos
@@ -230,10 +223,10 @@ docker-compose down -v
 docker-compose up -d
 
 # Hacer backup de la base de datos
-docker-compose exec postgres pg_dump -U admin empresa_db > backup.sql
+docker-compose exec mongodb mongodump --username admin --password admin123 --authenticationDatabase admin --db empresa_db --out /data/backup
 
 # Restaurar backup
-docker-compose exec -T postgres psql -U admin empresa_db < backup.sql
+docker-compose exec mongodb mongorestore --username admin --password admin123 --authenticationDatabase admin --db empresa_db /data/backup/empresa_db
 ```
 
 ### Comandos de Diagnóstico
@@ -247,8 +240,8 @@ docker system prune -a
 # Ver información detallada de los contenedores
 docker-compose config
 
-# Ejecutar comandos dentro del contenedor PostgreSQL
-docker-compose exec postgres psql -U admin -d empresa_db
+# Ejecutar MongoDB shell dentro del contenedor
+docker-compose exec mongodb mongosh -u admin -p admin123 --authenticationDatabase admin empresa_db
 ```
 
 ### Comandos de Desarrollo
@@ -259,106 +252,288 @@ docker-compose build
 # Ver logs en tiempo real
 docker-compose logs -f
 
-# Ejecutar comandos SQL directamente
-docker-compose exec postgres psql -U admin -d empresa_db -c "SELECT * FROM productos;"
+# Ejecutar comandos MongoDB directamente
+docker-compose exec mongodb mongosh -u admin -p admin123 --authenticationDatabase admin empresa_db --eval "db.productos.find().pretty()"
 ```
 
-## Consultas de Ejemplo
+## Consultas de Ejemplo (MongoDB Query Language)
 
 ### Consultas Básicas
-```sql
--- Ver todos los empleados con su sucursal
-SELECT e.nombre, e.apellido, e.cargo, s.nombre as sucursal
-FROM empleados e
-JOIN sucursales s ON e.sucursal_id = s.id;
 
--- Productos por categoría
-SELECT categoria, COUNT(*) as cantidad
-FROM productos
-GROUP BY categoria;
+```javascript
+// Ver todos los empleados con su sucursal (usando lookup para join)
+db.empleados.aggregate([
+  {
+    $lookup: {
+      from: "sucursales",
+      localField: "sucursal_id",
+      foreignField: "_id",
+      as: "sucursal"
+    }
+  },
+  {
+    $unwind: "$sucursal"
+  },
+  {
+    $project: {
+      nombre: 1,
+      apellido: 1,
+      cargo: 1,
+      "sucursal.nombre": 1
+    }
+  }
+]);
 
--- Empleados por sucursal
-SELECT s.nombre as sucursal, COUNT(e.id) as empleados
-FROM sucursales s
-LEFT JOIN empleados e ON s.id = e.sucursal_id
-GROUP BY s.id, s.nombre;
+// Productos por categoría
+db.productos.aggregate([
+  {
+    $group: {
+      _id: "$categoria",
+      cantidad: { $sum: 1 }
+    }
+  }
+]);
+
+// Empleados por sucursal
+db.empleados.aggregate([
+  {
+    $group: {
+      _id: "$sucursal_id",
+      empleados: { $sum: 1 }
+    }
+  },
+  {
+    $lookup: {
+      from: "sucursales",
+      localField: "_id",
+      foreignField: "_id",
+      as: "sucursal"
+    }
+  },
+  {
+    $unwind: "$sucursal"
+  },
+  {
+    $project: {
+      sucursal: "$sucursal.nombre",
+      empleados: 1
+    }
+  }
+]);
 ```
 
-### Funciones Agregadas (AVG, SUM, COUNT, MAX, MIN)
-```sql
--- Promedio de salarios por cargo
-SELECT cargo, AVG(salario) as salario_promedio, COUNT(*) as cantidad
-FROM empleados
-GROUP BY cargo;
+### Funciones Agregadas (Aggregation Pipeline)
 
--- Suma total de ventas por empleado
-SELECT e.nombre, e.apellido, SUM(v.total) as total_ventas, COUNT(v.id) as ventas_realizadas
-FROM empleados e
-JOIN ventas v ON e.id = v.empleado_id
-GROUP BY e.id, e.nombre, e.apellido
-ORDER BY total_ventas DESC;
+```javascript
+// Promedio de salarios por cargo
+db.empleados.aggregate([
+  {
+    $group: {
+      _id: "$cargo",
+      salario_promedio: { $avg: "$salario" },
+      cantidad: { $sum: 1 }
+    }
+  }
+]);
 
--- Estadísticas de productos por categoría
-SELECT categoria, 
-       COUNT(*) as cantidad_productos,
-       AVG(precio) as precio_promedio,
-       MIN(precio) as precio_minimo,
-       MAX(precio) as precio_maximo,
-       SUM(unidades_vendidas) as total_vendido
-FROM productos
-GROUP BY categoria;
+// Suma total de ventas por empleado
+db.ventas.aggregate([
+  {
+    $lookup: {
+      from: "empleados",
+      localField: "empleado_id",
+      foreignField: "_id",
+      as: "empleado"
+    }
+  },
+  {
+    $unwind: "$empleado"
+  },
+  {
+    $group: {
+      _id: "$empleado_id",
+      nombre: { $first: "$empleado.nombre" },
+      apellido: { $first: "$empleado.apellido" },
+      total_ventas: { $sum: "$total" },
+      ventas_realizadas: { $sum: 1 }
+    }
+  },
+  {
+    $sort: { total_ventas: -1 }
+  }
+]);
 
--- Ventas por mes
-SELECT DATE_TRUNC('month', fecha_venta) as mes,
-       COUNT(*) as cantidad_ventas,
-       SUM(total) as total_ingresos,
-       AVG(total) as promedio_venta
-FROM ventas
-GROUP BY DATE_TRUNC('month', fecha_venta)
-ORDER BY mes;
+// Estadísticas de productos por categoría
+db.productos.aggregate([
+  {
+    $group: {
+      _id: "$categoria",
+      cantidad_productos: { $sum: 1 },
+      precio_promedio: { $avg: "$precio" },
+      precio_minimo: { $min: "$precio" },
+      precio_maximo: { $max: "$precio" },
+      total_vendido: { $sum: "$unidades_vendidas" }
+    }
+  }
+]);
 
--- Top 5 productos más vendidos
-SELECT p.nombre, p.categoria, SUM(v.cantidad) as total_vendido, SUM(v.total) as ingresos
-FROM productos p
-JOIN ventas v ON p.id = v.producto_id
-GROUP BY p.id, p.nombre, p.categoria
-ORDER BY total_vendido DESC
-LIMIT 5;
+// Ventas por mes
+db.ventas.aggregate([
+  {
+    $group: {
+      _id: {
+        year: { $year: "$fecha_venta" },
+        month: { $month: "$fecha_venta" }
+      },
+      cantidad_ventas: { $sum: 1 },
+      total_ingresos: { $sum: "$total" },
+      promedio_venta: { $avg: "$total" }
+    }
+  },
+  {
+    $sort: { "_id.year": 1, "_id.month": 1 }
+  }
+]);
 
--- Análisis de descuentos
-SELECT metodo_pago,
-       COUNT(*) as cantidad_ventas,
-       AVG(descuento) as descuento_promedio,
-       SUM(total) as total_con_descuento
-FROM ventas
-WHERE descuento > 0
-GROUP BY metodo_pago;
+// Top 5 productos más vendidos
+db.ventas.aggregate([
+  {
+    $lookup: {
+      from: "productos",
+      localField: "producto_id",
+      foreignField: "_id",
+      as: "producto"
+    }
+  },
+  {
+    $unwind: "$producto"
+  },
+  {
+    $group: {
+      _id: "$producto_id",
+      nombre: { $first: "$producto.nombre" },
+      categoria: { $first: "$producto.categoria" },
+      total_vendido: { $sum: "$cantidad" },
+      ingresos: { $sum: "$total" }
+    }
+  },
+  {
+    $sort: { total_vendido: -1 }
+  },
+  {
+    $limit: 5
+  }
+]);
 
--- Rendimiento de empleados (ventas vs horas trabajadas)
-SELECT e.nombre, e.apellido, e.cargo,
-       e.horas_trabajadas,
-       e.ventas_realizadas,
-       ROUND(e.ventas_realizadas::DECIMAL / e.horas_trabajadas, 2) as ventas_por_hora
-FROM empleados e
-WHERE e.cargo = 'Vendedor' OR e.cargo = 'Vendedora'
-ORDER BY ventas_por_hora DESC;
+// Análisis de descuentos
+db.ventas.aggregate([
+  {
+    $match: { descuento: { $gt: 0 } }
+  },
+  {
+    $group: {
+      _id: "$metodo_pago",
+      cantidad_ventas: { $sum: 1 },
+      descuento_promedio: { $avg: "$descuento" },
+      total_con_descuento: { $sum: "$total" }
+    }
+  }
+]);
+
+// Rendimiento de empleados (ventas vs horas trabajadas)
+db.empleados.aggregate([
+  {
+    $match: {
+      $or: [
+        { cargo: "Vendedor" },
+        { cargo: "Vendedora" }
+      ]
+    }
+  },
+  {
+    $project: {
+      nombre: 1,
+      apellido: 1,
+      cargo: 1,
+      horas_trabajadas: 1,
+      ventas_realizadas: 1,
+      ventas_por_hora: {
+        $divide: ["$ventas_realizadas", "$horas_trabajadas"]
+      }
+    }
+  },
+  {
+    $sort: { ventas_por_hora: -1 }
+  }
+]);
+```
+
+### Consultas Simples (find)
+
+```javascript
+// Buscar todos los productos de una categoría
+db.productos.find({ categoria: "Electrónicos" });
+
+// Buscar empleados con salario mayor a 3000
+db.empleados.find({ salario: { $gt: 3000 } });
+
+// Buscar ventas de un rango de fechas
+db.ventas.find({
+  fecha_venta: {
+    $gte: new Date("2024-02-01"),
+    $lte: new Date("2024-02-28")
+  }
+});
+
+// Buscar productos con stock bajo
+db.productos.find({ stock: { $lt: 20 } });
+
+// Contar documentos
+db.empleados.countDocuments({ cargo: "Vendedor" });
 ```
 
 ## Propósito Educativo
 
 Este proyecto está diseñado para:
-- Aprender conceptos básicos de bases de datos relacionales
-- Practicar consultas SQL
-- Entender relaciones entre tablas (claves foráneas)
-- Familiarizarse con PostgreSQL y pgAdmin
+- Aprender conceptos básicos de bases de datos NoSQL
+- Practicar consultas MongoDB (find, aggregate)
+- Entender el modelo de documentos (BSON)
+- Familiarizarse con MongoDB y MongoDB Express
+- Aprender agregaciones y pipelines
 - Experimentar con Docker para desarrollo
+- Comparar diferencias entre bases de datos relacionales y NoSQL
+
+## Conceptos Clave de MongoDB
+
+### Diferencias con Bases de Datos Relacionales
+
+1. **Sin esquema fijo**: Los documentos pueden tener diferentes campos
+2. **Sin JOINs nativos**: Se usan referencias o documentos embebidos
+3. **Agregaciones**: Se usan pipelines de agregación en lugar de SQL
+4. **Flexibilidad**: Fácil agregar nuevos campos sin migraciones
+
+### Estructura de Datos
+
+- **Base de datos** → Colección de colecciones
+- **Colección** → Similar a una tabla en SQL
+- **Documento** → Similar a una fila en SQL, pero en formato JSON/BSON
+- **Campo** → Similar a una columna en SQL
+
+### Índices
+
+Los índices mejoran el rendimiento de las consultas. En este proyecto se crean índices en:
+- `sucursales.ciudad`
+- `productos.categoria` y `productos.nombre`
+- `empleados.sucursal_id` y `empleados.email` (único)
+- `ventas.fecha_venta`, `ventas.producto_id`, `ventas.empleado_id`, `ventas.sucursal_id`
 
 ## Notas Importantes
 
 - Los datos se crean automáticamente al iniciar el contenedor
 - La base de datos persiste entre reinicios del contenedor
 - Para empezar desde cero, usar `docker-compose down -v`
-- PostgreSQL está disponible en el puerto 5432, pgAdmin en el puerto 8080
+- MongoDB está disponible en el puerto 27017, MongoDB Express en el puerto 8080
+- MongoDB usa autenticación: usuario `admin`, contraseña `admin123`
 
 ## Solución de Problemas
 
@@ -392,10 +567,6 @@ sudo usermod -aG docker $USER
 
 ### Problemas del Proyecto
 
-#### Si ves Adminer en lugar de pgAdmin
-- Asegúrate de acceder a **http://localhost:8080** (puerto correcto)
-- Si el puerto 8080 está ocupado, cambiar el puerto en docker-compose.yml
-
 #### Si hay errores de puerto ocupado
 ```bash
 # Detener todos los servicios
@@ -408,19 +579,11 @@ docker-compose up -d
 
 #### Si no puedes conectar a la base de datos
 - Verificar que ambos contenedores estén ejecutándose: `docker-compose ps`
-- Usar exactamente estos valores en pgAdmin:
-  - Host: `postgres`
-  - Port: `5432` (interno del contenedor)
-  - Maintenance database: `empresa_db`
-  - Username: `admin` (no el email)
+- Verificar los logs: `docker-compose logs mongodb`
+- Usar las credenciales correctas:
+  - Username: `admin`
   - Password: `admin123`
-
-#### Si ves errores de React en la consola del navegador
-- **Error #200**: Es un problema común de pgAdmin con Chrome
-- **Solución**: Limpiar caché del navegador (`Ctrl + Shift + Delete`)
-- **Alternativa**: Usar Firefox o Edge
-- **Otra opción**: Abrir en modo incógnito/privado
-- **Nota**: El error no impide el funcionamiento de pgAdmin
+  - Database: `empresa_db`
 
 #### Si los contenedores no inician
 ```bash
@@ -435,10 +598,22 @@ docker-compose up -d
 
 #### Si la base de datos no tiene datos
 ```bash
-# Verificar que el script init.sql se ejecutó
-docker-compose logs postgres
+# Verificar que el script init.js se ejecutó
+docker-compose logs mongodb
 
 # Si no hay datos, reiniciar con volumen limpio
 docker-compose down -v
 docker-compose up -d
 ```
+
+#### Si MongoDB Express muestra error de conexión
+- Esperar unos segundos después de iniciar los contenedores
+- Verificar que MongoDB esté completamente iniciado: `docker-compose logs mongodb`
+- Verificar que las credenciales en `docker-compose.yml` coincidan
+
+## Recursos Adicionales
+
+- [Documentación oficial de MongoDB](https://docs.mongodb.com/)
+- [MongoDB University (cursos gratuitos)](https://university.mongodb.com/)
+- [MongoDB Query Language](https://docs.mongodb.com/manual/tutorial/query-documents/)
+- [MongoDB Aggregation Pipeline](https://docs.mongodb.com/manual/core/aggregation-pipeline/)
